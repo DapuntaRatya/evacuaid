@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EvacuAid - Emergency Route Planner</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+    <div class="app-shell">
+        <header class="hero">
+            <div>
+                <p class="eyebrow">Design & Analysis of Algorithms</p>
+                <h1>EvacuAid</h1>
+                <p class="subtitle">
+                    A web-based emergency evacuation route planner using BFS and Dijkstra's algorithm.
+                </p>
+            </div>
+
+            <div class="hero-card">
+                <span class="hero-card-label">Main Algorithm</span>
+                <strong>Dijkstra</strong>
+                <small>Weighted shortest path</small>
+            </div>
+        </header>
+
+        <main class="layout">
+            <aside class="panel left-panel">
+                <section class="section">
+                    <div class="section-title">
+                        <h2>Grid Settings</h2>
+                        <p>Set the evacuation map size.</p>
+                    </div>
+
+                    <div class="grid-settings">
+                        <label>
+                            Rows
+                            <input type="number" id="rowsInput" value="20" min="5" max="35" />
+                        </label>
+
+                        <label>
+                            Columns
+                            <input type="number" id="colsInput" value="20" min="5" max="35" />
+                        </label>
+                    </div>
+
+                    <button class="btn btn-secondary full" id="applyGridSizeBtn">
+                        Apply Grid Size
+                    </button>
+                </section>
+
+                <section class="section">
+                    <div class="section-title">
+                        <h2>Map Tools</h2>
+                        <p>Click a tool, then click the grid.</p>
+                    </div>
+
+                    <div class="tool-grid">
+                        <button class="tool-btn active" data-tool="wall">
+                            <span class="tool-icon wall-icon"></span>
+                            Wall
+                        </button>
+
+                        <button class="tool-btn" data-tool="fire">
+                            <span class="tool-icon fire-icon"></span>
+                            Fire
+                        </button>
+
+                        <button class="tool-btn" data-tool="smoke">
+                            <span class="tool-icon smoke-icon"></span>
+                            Smoke
+                        </button>
+
+                        <button class="tool-btn" data-tool="crowd">
+                            <span class="tool-icon crowd-icon"></span>
+                            Crowd
+                        </button>
+
+                        <button class="tool-btn" data-tool="start">
+                            <span class="tool-icon start-icon"></span>
+                            Start
+                        </button>
+
+                        <button class="tool-btn" data-tool="exit">
+                            <span class="tool-icon exit-icon"></span>
+                            Exit
+                        </button>
+
+                        <button class="tool-btn wide" data-tool="erase">
+                            <span class="tool-icon erase-icon"></span>
+                            Erase
+                        </button>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <div class="section-title">
+                        <h2>Environment Cost</h2>
+                        <p>Dijkstra uses these weights.</p>
+                    </div>
+
+                    <ul class="legend">
+                        <li>
+                            <span class="legend-color normal"></span>
+                            <span>Normal</span>
+                            <strong>1</strong>
+                        </li>
+                        <li>
+                            <span class="legend-color smoke"></span>
+                            <span>Smoke</span>
+                            <strong>3</strong>
+                        </li>
+                        <li>
+                            <span class="legend-color crowd"></span>
+                            <span>Crowd</span>
+                            <strong>5</strong>
+                        </li>
+                        <li>
+                            <span class="legend-color wall"></span>
+                            <span>Wall</span>
+                            <strong>Blocked</strong>
+                        </li>
+                        <li>
+                            <span class="legend-color fire"></span>
+                            <span>Fire</span>
+                            <strong>Blocked</strong>
+                        </li>
+                    </ul>
+                </section>
+
+                <section class="section">
+                    <div class="section-title">
+                        <h2>Map Actions</h2>
+                        <p>Choose a sample map for testing.</p>
+                    </div>
+
+                    <select class="sample-select" id="sampleMapSelect">
+                        <option value="smokeShortcut">Smoke Shortcut Trap</option>
+                        <option value="crowdMarket">Crowd Market Detour</option>
+                        <option value="fireMaze">Fire Maze Corridor</option>
+                        <option value="mixedDisaster">Mixed Disaster Complex</option>
+                    </select>
+
+                    <p class="sample-description" id="sampleMapDescription">
+                        Direct path is shorter but passes through smoke, while Dijkstra tends to choose a safer route.
+                    </p>
+
+                    <div class="button-stack">
+                        <button class="btn btn-secondary" id="sampleMapBtn">
+                            Load Selected Sample Map
+                        </button>
+
+                        <button class="btn btn-secondary" id="clearPathBtn">
+                            Clear Visualization
+                        </button>
+
+                        <button class="btn btn-danger" id="resetMapBtn">
+                            Reset Map
+                        </button>
+                    </div>
+                </section>
+            </aside>
+
+            <section class="workspace">
+                <div class="workspace-toolbar">
+                    <div>
+                        <h2>Evacuation Map</h2>
+                        <p id="statusText">Select a tool and edit the grid.</p>
+                    </div>
+
+                    <div class="algorithm-actions">
+                        <button class="btn btn-primary" id="runBfsBtn">
+                            Run BFS
+                        </button>
+
+                        <button class="btn btn-primary" id="runDijkstraBtn">
+                            Run Dijkstra
+                        </button>
+
+                        <button class="btn btn-success" id="compareBtn">
+                            Compare
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid-wrapper">
+                    <div id="grid" class="evacuation-grid" aria-label="Evacuation grid"></div>
+                </div>
+            </section>
+
+            <aside class="panel right-panel">
+                <section class="section">
+                    <div class="section-title">
+                        <h2>Selected Result</h2>
+                        <p>Latest visualization metrics.</p>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-row">
+                            <span>Algorithm</span>
+                            <strong id="resultAlgorithm">-</strong>
+                        </div>
+
+                        <div class="result-row">
+                            <span>Path Found</span>
+                            <strong id="resultFound">-</strong>
+                        </div>
+
+                        <div class="result-row">
+                            <span>Path Length</span>
+                            <strong id="resultPathLength">-</strong>
+                        </div>
+
+                        <div class="result-row">
+                            <span>Total Cost</span>
+                            <strong id="resultTotalCost">-</strong>
+                        </div>
+
+                        <div class="result-row">
+                            <span>Visited Nodes</span>
+                            <strong id="resultVisitedNodes">-</strong>
+                        </div>
+
+                        <div class="result-row">
+                            <span>Execution Time</span>
+                            <strong id="resultTime">-</strong>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <div class="section-title">
+                        <h2>BFS vs Dijkstra</h2>
+                        <p>Used for evaluation.</p>
+                    </div>
+
+                    <div class="comparison-table-wrapper">
+                        <table class="comparison-table">
+                            <thead>
+                                <tr>
+                                    <th>Metric</th>
+                                    <th>BFS</th>
+                                    <th>Dijkstra</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Path Found</td>
+                                    <td id="cmpBfsFound">-</td>
+                                    <td id="cmpDijkstraFound">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Path Length</td>
+                                    <td id="cmpBfsPathLength">-</td>
+                                    <td id="cmpDijkstraPathLength">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Total Cost</td>
+                                    <td id="cmpBfsCost">-</td>
+                                    <td id="cmpDijkstraCost">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Visited Nodes</td>
+                                    <td id="cmpBfsVisited">-</td>
+                                    <td id="cmpDijkstraVisited">-</td>
+                                </tr>
+                                <tr>
+                                    <td>Time</td>
+                                    <td id="cmpBfsTime">-</td>
+                                    <td id="cmpDijkstraTime">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <div class="section-title">
+                        <h2>Notes</h2>
+                    </div>
+
+                    <div class="notes">
+                        <p>
+                            BFS ignores weights and optimizes the number of steps.
+                        </p>
+                        <p>
+                            Dijkstra considers weighted environments and optimizes total cost.
+                        </p>
+                    </div>
+                </section>
+            </aside>
+        </main>
+    </div>
+
+    <script src="js/grid.js"></script>
+    <script src="js/bfs.js"></script>
+    <script src="js/dijkstra.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
